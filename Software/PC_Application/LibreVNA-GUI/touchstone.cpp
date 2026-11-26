@@ -1,4 +1,5 @@
 #include "touchstone.h"
+#include "Util/fspath.h"
 
 #include "Util/util.h"
 #include "unit.h"
@@ -49,7 +50,7 @@ void Touchstone::toFile(QString filename, Scale unit, Format format)
 
     // create file
     ofstream file;
-    file.open(filename.toStdString());
+    file.open(toFsPath(filename));
 
     file << toString(unit, format).rdbuf();
 
@@ -138,7 +139,7 @@ stringstream Touchstone::toString(Touchstone::Scale unit, Touchstone::Format for
 Touchstone Touchstone::fromFile(string filename)
 {
     ifstream file;
-    file.open(filename);
+    file.open(toFsPath(filename));
 
     if(!file.is_open()) {
         throw runtime_error("Unable to open file:" + filename);

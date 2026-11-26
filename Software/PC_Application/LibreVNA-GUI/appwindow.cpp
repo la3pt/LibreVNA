@@ -1,4 +1,5 @@
 ﻿#include "appwindow.h"
+#include "Util/fspath.h"
 
 #include "unit.h"
 #include "CustomWidgets/toggleswitch.h"
@@ -1112,7 +1113,7 @@ void AppWindow::SaveSetup(QString filename)
         filename.append(".setup");
     }
     ofstream file;
-    file.open(filename.toStdString());
+    file.open(toFsPath(filename));
     file << setw(4) << SaveSetup() << endl;
     file.close();
     QFileInfo fi(filename);
@@ -1146,7 +1147,7 @@ nlohmann::json AppWindow::SaveSetup()
 bool AppWindow::LoadSetup(QString filename)
 {
     ifstream file;
-    file.open(filename.toStdString());
+    file.open(toFsPath(filename));
     if(!file.is_open()) {
         qWarning() << "Unable to open file:" << filename;
         return false;

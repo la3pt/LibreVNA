@@ -1,4 +1,5 @@
 #include "calibration.h"
+#include "Util/fspath.h"
 #include "ui_calibrationdialogui.h"
 #include "CustomWidgets/informationbox.h"
 #include "Util/app_common.h"
@@ -1681,7 +1682,7 @@ bool Calibration::toFile(QString filename)
     }
     auto calibration_file = filename + ".cal";
     ofstream file;
-    file.open(calibration_file.toStdString());
+    file.open(toFsPath(calibration_file));
     file << setw(1) << toJSON();
 
     this->currentCalFile = calibration_file;    // if all ok, remember this
@@ -1724,7 +1725,7 @@ bool Calibration::fromFile(QString filename)
 
     ifstream file;
 
-    file.open(filename.toStdString());
+    file.open(toFsPath(filename));
     if(!file.good()) {
         QString msg = "Unable to open file: "+filename;
         InformationBox::ShowError("Error", msg);

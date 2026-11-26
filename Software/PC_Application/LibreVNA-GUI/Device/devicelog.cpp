@@ -1,4 +1,5 @@
 #include "devicelog.h"
+#include "Util/fspath.h"
 
 #include "ui_devicelog.h"
 #include "preferences.h"
@@ -73,7 +74,7 @@ void DeviceLog::on_bToFile_clicked()
         Preferences::getInstance().UISettings.Paths.packetlog = QFileInfo(filename).path();
         // create file
         ofstream file;
-        file.open(filename.toStdString());
+        file.open(toFsPath(filename));
         file << ui->text->toPlainText().toStdString();
         file.close();
     }

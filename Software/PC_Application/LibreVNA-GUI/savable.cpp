@@ -1,4 +1,5 @@
 #include "savable.h"
+#include "Util/fspath.h"
 #include "CustomWidgets/informationbox.h"
 #include "preferences.h"
 
@@ -16,7 +17,7 @@ bool Savable::openFromFileDialog(QString title, QString filetype)
         return false;
     }
     ifstream file;
-    file.open(filename.toStdString());
+    file.open(toFsPath(filename));
     if(!file.is_open()) {
         qWarning() << "Unable to open file:" << filename;
         return false;
@@ -48,7 +49,7 @@ bool Savable::saveToFileDialog(QString title, QString filetype, QString ending)
         }
     }
     ofstream file;
-    file.open(filename.toStdString());
+    file.open(toFsPath(filename));
     file << setw(4) << toJSON() << endl;
     file.close();
     return true;

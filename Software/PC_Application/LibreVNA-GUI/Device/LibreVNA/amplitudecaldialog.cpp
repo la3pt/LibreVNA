@@ -1,4 +1,5 @@
 #include "amplitudecaldialog.h"
+#include "Util/fspath.h"
 
 #include "ui_amplitudecaldialog.h"
 #include "mode.h"
@@ -62,7 +63,7 @@ AmplitudeCalDialog::AmplitudeCalDialog(LibreVNADriver *dev, QWidget *parent) :
             j.push_back(point);
         }
         ofstream file;
-        file.open(filename.toStdString());
+        file.open(toFsPath(filename));
         file << setw(4) << j << endl;
         file.close();
         edited = false;
@@ -78,7 +79,7 @@ AmplitudeCalDialog::AmplitudeCalDialog(LibreVNADriver *dev, QWidget *parent) :
         }
         Preferences::getInstance().UISettings.Paths.vnacaldata = QFileInfo(filename).path();
         ifstream file;
-        file.open(filename.toStdString());
+        file.open(toFsPath(filename));
         if(!file.is_open()) {
             throw runtime_error("Unable to open file");
         }

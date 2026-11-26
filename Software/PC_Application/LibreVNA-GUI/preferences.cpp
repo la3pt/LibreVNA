@@ -1,4 +1,5 @@
 #include "preferences.h"
+#include "Util/fspath.h"
 
 #include "ui_preferencesdialog.h"
 #include "CustomWidgets/informationbox.h"
@@ -210,7 +211,7 @@ PreferencesDialog::PreferencesDialog(Preferences *pref, QWidget *parent) :
                filename.append(".vnapref");
             }
             ofstream file;
-            file.open(filename.toStdString());
+            file.open(toFsPath(filename));
             updateFromGUI();
             file << setw(1) << p->toJSON();
             file.close();
@@ -221,7 +222,7 @@ PreferencesDialog::PreferencesDialog(Preferences *pref, QWidget *parent) :
         if(filename.length() > 0) {
             Preferences::getInstance().UISettings.Paths.pref = QFileInfo(filename).path();
             ifstream file;
-            file.open(filename.toStdString());
+            file.open(toFsPath(filename));
             nlohmann::json j;
             file >> j;
             file.close();

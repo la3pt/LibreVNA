@@ -1,4 +1,5 @@
 #include "calkit.h"
+#include "Util/fspath.h"
 
 #include "calkitdialog.h"
 #include "json.hpp"
@@ -134,7 +135,7 @@ void Calkit::toFile(QString filename)
     qDebug() << "Saving calkit to file" << filename;
 
     ofstream file;
-    file.open(filename.toStdString());
+    file.open(toFsPath(filename));
     file << setw(4) << toJSON() << endl;
     file.close();
     this->filename = filename;
@@ -151,7 +152,7 @@ bool Calkit::fromFile(QString filename)
     qDebug() << "Opening calkit from file" << filename;
 
     ifstream file;
-    file.open(filename.toStdString());
+    file.open(toFsPath(filename));
     if(!file.is_open()) {
         qWarning() << "Unable to open file: " << filename;
         return false;
