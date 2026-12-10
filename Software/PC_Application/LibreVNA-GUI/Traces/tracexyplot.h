@@ -104,8 +104,10 @@ private:
     static XAxisMode AxisModeFromName(QString name);
     void enableTraceAxis(Trace *t, int axis, bool enabled);
     bool domainMatch(Trace *t);
+    bool domainMatch(Trace *t, XAxis::Type xType);
     bool supported(Trace *t) override;
     bool supported(Trace *t, YAxis::Type type);
+    bool supported(Trace *t, YAxis::Type type, XAxis::Type xType);
     QPointF traceToCoordinate(Trace *t, unsigned int sample, YAxis &yaxis);
     QPoint plotValueToPixel(QPointF plotValue, int Yaxis);
     QPointF pixelToPlotValue(QPoint pixel, int YAxis);

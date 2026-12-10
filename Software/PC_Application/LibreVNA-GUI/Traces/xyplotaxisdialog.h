@@ -4,6 +4,9 @@
 #include "tracexyplot.h"
 
 #include <QDialog>
+#include <QCheckBox>
+#include <vector>
+#include <utility>
 
 namespace Ui {
 class XYplotAxisDialog;
@@ -27,6 +30,11 @@ private:
     Ui::XYplotAxisDialog *ui;
     TraceXYPlot *plot;
     void removeLine(int index);
+    // trace selection per Y axis (shown above the axis type selection)
+    void createTraceSelection(int axis);
+    void updateTraceSelection(int axis);
+    void applyTraceSelection();
+    std::vector<std::pair<Trace*, QCheckBox*>> traceBoxes[2];
 };
 
 #endif // XYPLOTAXISDIALOG_H
