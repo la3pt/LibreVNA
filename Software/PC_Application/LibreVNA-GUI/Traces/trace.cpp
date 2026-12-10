@@ -1054,7 +1054,14 @@ void Trace::fromJSON(nlohmann::json j)
     }
     vFactor = j.value("velocityFactor", 0.66);
     reference_impedance = j.value("referenceImpedance", 50.0);
-    reflection = j.value("reflection", false);
+    if(source == Source::Live) {
+        // live traces: derive from the measured parameter (S11/S22/... are reflections). Do not rely on
+        // the stored flag, older setup files did not contain it (or contain a wrong value), which made
+        // reflection-only Y axis types (VSWR, impedance, ...) silently reject the trace
+        reflection = liveParam.length() == 3 && liveParam[0] == 'S' && liveParam[1].isDigit() && liveParam[1] == liveParam[2];
+    } else {
+        reflection = j.value("reflection", reflection);
+    }
     for(auto jm : j["math"]) {
         QString operation = QString::fromStdString(jm.value("operation", ""));
         if(operation.isEmpty()) {
