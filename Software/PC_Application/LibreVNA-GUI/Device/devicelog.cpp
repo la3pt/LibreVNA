@@ -73,8 +73,8 @@ void DeviceLog::on_bToFile_clicked()
     if(filename.length() > 0) {
         Preferences::getInstance().UISettings.Paths.packetlog = QFileInfo(filename).path();
         // create file
-        ofstream file;
-        file.open(toFsPath(filename));
+        QOfstream file;
+        file.open(filename);
         file << ui->text->toPlainText().toStdString();
         file.close();
     }

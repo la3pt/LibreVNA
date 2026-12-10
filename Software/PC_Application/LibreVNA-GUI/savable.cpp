@@ -16,8 +16,8 @@ bool Savable::openFromFileDialog(QString title, QString filetype)
         // aborted selection
         return false;
     }
-    ifstream file;
-    file.open(toFsPath(filename));
+    QIfstream file;
+    file.open(filename);
     if(!file.is_open()) {
         qWarning() << "Unable to open file:" << filename;
         return false;
@@ -48,8 +48,8 @@ bool Savable::saveToFileDialog(QString title, QString filetype, QString ending)
             filename.append(ending);
         }
     }
-    ofstream file;
-    file.open(toFsPath(filename));
+    QOfstream file;
+    file.open(filename);
     file << setw(4) << toJSON() << endl;
     file.close();
     return true;

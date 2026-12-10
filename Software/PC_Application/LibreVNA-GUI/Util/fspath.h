@@ -2,30 +2,94 @@
 #define FSPATH_H
 
 #include <QString>
-#include <filesystem>
+#include <QFile>
+#include <QByteArray>
+#include <sstream>
 #include <string>
 
-// Convert a file name to a std::filesystem::path that keeps non-ASCII
-// characters (e.g. Norwegian æ, ø, å) intact on every platform.
+// Drop-in replacements for std::ifstream/std::ofstream that do the actual file
+// access through QFile.
 //
-// QString::toStdString() returns UTF-8. On Linux/macOS that is the native
-// encoding, but on Windows the narrow std::fstream::open(std::string)
-// overload interprets the bytes in the ANSI code page, so any path containing
-// non-ASCII characters fails to open. Building the path from the UTF-16
-// wide string makes std::fstream use the wide-character Windows file API.
-inline std::filesystem::path toFsPath(const QString &name)
-{
-#ifdef _WIN32
-    return std::filesystem::path(name.toStdWString());
-#else
-    return std::filesystem::path(name.toStdString());
-#endif
-}
+// std::fstream with a narrow file name (QString::toStdString(), UTF-8) cannot
+// open paths containing non-ASCII characters (e.g. Norwegian æ, ø, å) on
+// Windows, because the name is interpreted in the ANSI code page. QFile handles
+// Unicode file names correctly on every platform.
+//
+// The files are opened in text mode, matching the default behaviour of
+// std::fstream (CRLF <-> LF translation on Windows).
 
-// Same as above, for a UTF-8 encoded std::string (e.g. from QString::toStdString())
-inline std::filesystem::path toFsPath(const std::string &utf8name)
+// Reads the whole file on open() and provides it as an input stream
+class QIfstream : public std::istringstream
 {
-    return toFsPath(QString::fromStdString(utf8name));
-}
+public:
+    QIfstream() = default;
+    explicit QIfstream(const QString &filename) { open(filename); }
+
+    void open(const QString &filename)
+    {
+        QFile f(filename);
+        if(!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            opened = false;
+            setstate(std::ios::failbit);
+            return;
+        }
+        QByteArray data = f.readAll();
+        f.close();
+        str(std::string(data.constData(), data.size()));
+        clear();
+        opened = true;
+    }
+    // filename as UTF-8 encoded string
+    void open(const std::string &filename) { open(QString::fromStdString(filename)); }
+    void open(const char *filename) { open(QString::fromUtf8(filename)); }
+
+    bool is_open() const { return opened; }
+    void close() { opened = false; }
+
+private:
+    bool opened = false;
+};
+
+// Collects everything written to the stream and writes it to the file on close()
+// (or when the object is destroyed)
+class QOfstream : public std::ostringstream
+{
+public:
+    QOfstream() = default;
+    explicit QOfstream(const QString &filename) { open(filename); }
+    ~QOfstream() { close(); }
+
+    void open(const QString &filename)
+    {
+        // create/truncate the file right away so errors are detected at open()
+        file.setFileName(filename);
+        if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+            setstate(std::ios::failbit);
+            return;
+        }
+        str("");
+        clear();
+    }
+    void open(const std::string &filename) { open(QString::fromStdString(filename)); }
+    void open(const char *filename) { open(QString::fromUtf8(filename)); }
+
+    bool is_open() const { return file.isOpen(); }
+    void close()
+    {
+        if(!file.isOpen()) {
+            return;
+        }
+        flush();
+        std::string data = str();
+        if(file.write(data.data(), data.size()) != (qint64) data.size()) {
+            setstate(std::ios::badbit);
+        }
+        file.close();
+        str("");
+    }
+
+private:
+    QFile file;
+};
 
 #endif // FSPATH_H

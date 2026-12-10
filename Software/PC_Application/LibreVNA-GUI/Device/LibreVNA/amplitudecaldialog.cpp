@@ -62,8 +62,8 @@ AmplitudeCalDialog::AmplitudeCalDialog(LibreVNADriver *dev, QWidget *parent) :
             point["Port2"] = p.correctionPort2;
             j.push_back(point);
         }
-        ofstream file;
-        file.open(toFsPath(filename));
+        QOfstream file;
+        file.open(filename);
         file << setw(4) << j << endl;
         file.close();
         edited = false;
@@ -78,8 +78,8 @@ AmplitudeCalDialog::AmplitudeCalDialog(LibreVNADriver *dev, QWidget *parent) :
             return;
         }
         Preferences::getInstance().UISettings.Paths.vnacaldata = QFileInfo(filename).path();
-        ifstream file;
-        file.open(toFsPath(filename));
+        QIfstream file;
+        file.open(filename);
         if(!file.is_open()) {
             throw runtime_error("Unable to open file");
         }

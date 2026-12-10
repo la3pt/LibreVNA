@@ -49,8 +49,8 @@ void Touchstone::toFile(QString filename, Scale unit, Format format)
     }
 
     // create file
-    ofstream file;
-    file.open(toFsPath(filename));
+    QOfstream file;
+    file.open(filename);
 
     file << toString(unit, format).rdbuf();
 
@@ -138,8 +138,8 @@ stringstream Touchstone::toString(Touchstone::Scale unit, Touchstone::Format for
 
 Touchstone Touchstone::fromFile(string filename)
 {
-    ifstream file;
-    file.open(toFsPath(filename));
+    QIfstream file;
+    file.open(filename);
 
     if(!file.is_open()) {
         throw runtime_error("Unable to open file:" + filename);
