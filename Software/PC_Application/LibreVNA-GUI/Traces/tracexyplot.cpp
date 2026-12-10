@@ -1055,7 +1055,12 @@ void TraceXYPlot::enableTraceAxis(Trace *t, int axis, bool enabled)
 
 bool TraceXYPlot::domainMatch(Trace *t)
 {
-    switch(xAxis.getType()) {
+    return domainMatch(t, xAxis.getType());
+}
+
+bool TraceXYPlot::domainMatch(Trace *t, XAxis::Type xType)
+{
+    switch(xType) {
     case XAxis::Type::Frequency:
         return t->outputType() == Trace::DataType::Frequency;
     case XAxis::Type::Distance:
@@ -1073,7 +1078,12 @@ bool TraceXYPlot::domainMatch(Trace *t)
 
 bool TraceXYPlot::supported(Trace *t, YAxis::Type type)
 {
-    if(!domainMatch(t)) {
+    return supported(t, type, xAxis.getType());
+}
+
+bool TraceXYPlot::supported(Trace *t, YAxis::Type type, XAxis::Type xType)
+{
+    if(!domainMatch(t, xType)) {
         return false;
     }
 

@@ -6,6 +6,11 @@
 #include "preferences.h"
 
 #include <QFileDialog>
+#include <QGroupBox>
+#include <QLabel>
+#include <QGridLayout>
+#include <QPixmap>
+#include <QIcon>
 #include <QStandardItemModel>
 #include <fstream>
 #include <iomanip>
@@ -40,6 +45,11 @@ XYplotAxisDialog::XYplotAxisDialog(TraceXYPlot *plot) :
     for(int i=0;i<(int) XAxis::Type::Last;i++) {
         ui->XType->addItem(XAxis::TypeToName((XAxis::Type) i));
     }
+
+    createTraceSelection(0);
+    createTraceSelection(1);
+    connect(ui->Y1type, qOverload<int>(&QComboBox::currentIndexChanged), this, [=](int) { updateTraceSelection(0); });
+    connect(ui->Y2type, qOverload<int>(&QComboBox::currentIndexChanged), this, [=](int) { updateTraceSelection(1); });
 
     if(plot->getModel().getSource() == TraceModel::DataSource::SA) {
         for(int i=0;i<ui->XType->count();i++) {
@@ -329,6 +339,63 @@ void XYplotAxisDialog::on_buttonBox_accepted()
         mode = TraceXYPlot::XAxisMode::Manual;
     }
     plot->setXAxis((XAxis::Type) ui->XType->currentIndex(), mode, ui->Xlog->isChecked(), ui->Xmin->value(), ui->Xmax->value(), ui->XDivs->value(), ui->XautoDivs->isChecked());
+    applyTraceSelection();
+}
+
+void XYplotAxisDialog::createTraceSelection(int axis)
+{
+    auto group = new QGroupBox("Traces", this);
+    group->setToolTip("Traces shown on this axis. Greyed out traces can not be displayed with the selected axis type.");
+    auto grid = new QGridLayout(group);
+    grid->setContentsMargins(6, 4, 6, 4);
+    grid->setHorizontalSpacing(12);
+    grid->setVerticalSpacing(2);
+    constexpr int columns = 4;
+    int i = 0;
+    for(auto t : plot->getModel().getTraces()) {
+        auto cb = new QCheckBox(t->name(), group);
+        QPixmap colorBox(12, 12);
+        colorBox.fill(t->color());
+        cb->setIcon(QIcon(colorBox));
+        cb->setChecked(plot->tracesAxis[axis].count(t) > 0);
+        grid->addWidget(cb, i / columns, i % columns);
+        traceBoxes[axis].push_back({t, cb});
+        i++;
+    }
+    if(i == 0) {
+        grid->addWidget(new QLabel("No traces available", group), 0, 0);
+    }
+    // insert between the axis title and the type selection
+    auto layout = axis == 0 ? ui->verticalLayout_3 : ui->verticalLayout_2;
+    layout->insertWidget(1, group);
+}
+
+void XYplotAxisDialog::updateTraceSelection(int axis)
+{
+    auto yType = (YAxis::Type) (axis == 0 ? ui->Y1type : ui->Y2type)->currentIndex();
+    auto xType = (XAxis::Type) ui->XType->currentIndex();
+    for(auto &tb : traceBoxes[axis]) {
+        auto cb = tb.second;
+        bool possible = plot->supported(tb.first, yType, xType);
+        if(!possible && cb->isEnabled()) {
+            // remember the selection, restored if the trace becomes possible again (e.g. axis type changed back)
+            cb->setProperty("wanted", cb->isChecked());
+            cb->setChecked(false);
+            cb->setEnabled(false);
+        } else if(possible && !cb->isEnabled()) {
+            cb->setEnabled(true);
+            cb->setChecked(cb->property("wanted").toBool());
+        }
+    }
+}
+
+void XYplotAxisDialog::applyTraceSelection()
+{
+    for(int axis = 0;axis < 2;axis++) {
+        for(auto &tb : traceBoxes[axis]) {
+            plot->enableTraceAxis(tb.first, axis, tb.second->isEnabled() && tb.second->isChecked());
+        }
+    }
 }
 
 void XYplotAxisDialog::XAxisTypeChanged(int XAxisIndex)
@@ -349,6 +416,8 @@ void XYplotAxisDialog::XAxisTypeChanged(int XAxisIndex)
     if(!supported.count((YAxis::Type)ui->Y2type->currentIndex())) {
         ui->Y2type->setCurrentIndex(0);
     }
+    updateTraceSelection(0);
+    updateTraceSelection(1);
 
     if(type == XAxis::Type::Frequency) {
         enableComboBoxItem(ui->Xautomode, 0, true);
